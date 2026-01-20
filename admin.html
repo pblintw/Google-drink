@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 10px 10px 0 0;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      transition: all 0.3s;
+    }
+
+    .tab:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .tab.active {
+      background: white;
+      color: #2c3e50;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0 0 16px 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #eee;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: white;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+      color: white;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      color: white;
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .checkbox-item:hover {
+      border-color: #3498db;
+      background: #f8f9ff;
+    }
+
+    .checkbox-item input {
+      width: 20px;
+      height: 20px;
+    }
+
+    .checkbox-item label {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #555;
+    }
+
+    tr:hover {
+      background: #f8f9ff;
+    }
+
+    .alert {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .inline-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-checkbox input {
+      width: 20px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #888;
+    }
+
+    .table-container {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .refresh-btn {
+      float: right;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>管理員介面</h1>
+
+    <div id="message"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showPanel('orders')">今日訂單</button>
+      <button class="tab" onclick="showPanel('openShops')">開放設定</button>
+      <button class="tab" onclick="showPanel('drinks')">飲料管理</button>
+      <button class="tab" onclick="showPanel('history')">歷史紀錄</button>
+    </div>
+
+    <!-- 今日訂單面板 -->
+    <div class="card">
+      <div id="ordersPanel" class="panel active">
+        <div class="card-title">
+          今日訂單
+          <button class="btn btn-primary refresh-btn" onclick="loadTodayOrders()">重新整理</button>
+        </div>
+
+        <div id="statsContainer"></div>
+        <div id="todayOrdersTable" class="table-container">
+          <div class="loading">
+            <div class="spinner"></div>
+            載入中...
+          </div>
+        </div>
+      </div>
+
+      <!-- 開放設定面板 -->
+      <div id="openShopsPanel" class="panel">
+        <div class="card-title">今日開放飲料店設定</div>
+
+        <div id="shopCheckboxes">
+          <div class="loading">
+            <div class="spinner"></div>
+            載入中...
+          </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button class="btn btn-success" onclick="saveOpenShops()">儲存設定</button>
+        </div>
+      </div>
+
+      <!-- 飲料管理面板 -->
+      <div id="drinksPanel" class="panel">
+        <div class="card-title">新增飲料</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newShop">飲料店名稱</label>
+            <input type="text" id="newShop" placeholder="例：50嵐" list="shopSuggestions">
+            <datalist id="shopSuggestions"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="newDrink">飲料名稱</label>
+            <input type="text" id="newDrink" placeholder="例：珍珠奶茶">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newPriceM">M 價格</label>
+            <input type="number" id="newPriceM" placeholder="例：45">
+          </div>
+          <div class="form-group">
+            <label for="newPriceL">L 價格</label>
+            <input type="number" id="newPriceL" placeholder="例：55">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>選項</label>
+            <div style="display: flex; gap: 20px; padding-top: 8px;">
+              <div class="inline-checkbox">
+                <input type="checkbox" id="canSugar" checked>
+                <label for="canSugar">可調甜度</label>
+              </div>
+              <div class="inline-checkbox">
+                <input type="checkbox" id="canIce" checked>
+                <label for="canIce">可調冰塊</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-success" onclick="addNewDrink()">新增飲料</button>
+
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #eee;">
+          <div class="card-title">現有飲料列表</div>
+          <div class="form-group">
+            <label for="filterShop">篩選飲料店</label>
+            <select id="filterShop" onchange="loadDrinksList()">
+              <option value="">全部</option>
+            </select>
+          </div>
+          <div id="drinksListTable" class="table-container">
+            <div class="loading">
+              <div class="spinner"></div>
+              載入中...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 歷史紀錄面板 -->
+      <div id="historyPanel" class="panel">
+        <div class="card-title">
+          所有訂購紀錄
+          <button class="btn btn-primary refresh-btn" onclick="loadAllOrders()">重新整理</button>
+        </div>
+
+        <div id="allOrdersTable" class="table-container">
+          <div class="loading">
+            <div class="spinner"></div>
+            載入中...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 切換面板
+    function showPanel(panelName) {
+      document.querySelectorAll('.tab').forEach(function(tab) {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.panel').forEach(function(panel) {
+        panel.classList.remove('active');
+      });
+
+      event.target.classList.add('active');
+      document.getElementById(panelName + 'Panel').classList.add('active');
+
+      // 載入對應資料
+      switch(panelName) {
+        case 'orders':
+          loadTodayOrders();
+          break;
+        case 'openShops':
+          loadShopsForSetting();
+          break;
+        case 'drinks':
+          loadShopSuggestions();
+          loadDrinksList();
+          break;
+        case 'history':
+          loadAllOrders();
+          break;
+      }
+    }
+
+    // 頁面載入時
+    document.addEventListener('DOMContentLoaded', function() {
+      loadTodayOrders();
+    });
+
+    // ===== 今日訂單 =====
+    function loadTodayOrders() {
+      const container = document.getElementById('todayOrdersTable');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div>載入中...</div>';
+
+      // 同時載入統計和訂單
+      google.script.run
+        .withSuccessHandler(function(stats) {
+          const statsHtml = `
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value">${stats.totalOrders}</div>
+                <div class="stat-label">今日訂單數</div>
+              </div>
+              <div class="stat-card" style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);">
+                <div class="stat-value">$${stats.totalAmount}</div>
+                <div class="stat-label">今日總金額</div>
+              </div>
+            </div>
+          `;
+          document.getElementById('statsContainer').innerHTML = statsHtml;
+        })
+        .getTodayStats();
+
+      google.script.run
+        .withSuccessHandler(function(orders) {
+          if (orders.length === 0) {
+            container.innerHTML = '<div class="empty-state">今日尚無訂單</div>';
+            return;
+          }
+
+          let html = '<table><thead><tr>';
+          html += '<th>時間</th><th>姓名</th><th>飲料店</th><th>飲料</th><th>尺寸</th><th>甜度</th><th>冰塊</th><th>價格</th>';
+          html += '</tr></thead><tbody>';
+
+          orders.forEach(function(order) {
+            html += '<tr>';
+            html += '<td>' + order.date + '</td>';
+            html += '<td>' + order.name + '</td>';
+            html += '<td>' + order.shop + '</td>';
+            html += '<td>' + order.drink + '</td>';
+            html += '<td>' + (order.size || '-') + '</td>';
+            html += '<td>' + order.sugar + '</td>';
+            html += '<td>' + order.ice + '</td>';
+            html += '<td>$' + order.price + '</td>';
+            html += '</tr>';
+          });
+
+          html += '</tbody></table>';
+          container.innerHTML = html;
+        })
+        .withFailureHandler(function(error) {
+          showMessage('載入失敗：' + error.message, 'error');
+        })
+        .getTodayOrders();
+    }
+
+    // ===== 開放設定 =====
+    function loadShopsForSetting() {
+      const container = document.getElementById('shopCheckboxes');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div>載入中...</div>';
+
+      // 先取得所有飲料店
+      google.script.run
+        .withSuccessHandler(function(allShops) {
+          // 再取得今日已開放的
+          google.script.run
+            .withSuccessHandler(function(openShops) {
+              if (allShops.length === 0) {
+                container.innerHTML = '<div class="empty-state">尚無飲料店資料，請先新增飲料</div>';
+                return;
+              }
+
+              let html = '<div class="checkbox-group">';
+              allShops.forEach(function(shop) {
+                const checked = openShops.includes(shop) ? 'checked' : '';
+                html += `
+                  <div class="checkbox-item">
+                    <input type="checkbox" id="shop_${shop}" value="${shop}" ${checked}>
+                    <label for="shop_${shop}">${shop}</label>
+                  </div>
+                `;
+              });
+              html += '</div>';
+              container.innerHTML = html;
+            })
+            .getTodayOpenShops();
+        })
+        .withFailureHandler(function(error) {
+          showMessage('載入失敗：' + error.message, 'error');
+        })
+        .getAllShops();
+    }
+
+    function saveOpenShops() {
+      const checkboxes = document.querySelectorAll('#shopCheckboxes input[type="checkbox"]:checked');
+      const shops = Array.from(checkboxes).map(function(cb) {
+        return cb.value;
+      });
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showMessage('設定已儲存！今日開放：' + (shops.length > 0 ? shops.join('、') : '無'), 'success');
+          } else {
+            showMessage(result.message, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showMessage('儲存失敗：' + error.message, 'error');
+        })
+        .setTodayOpenShops(shops);
+    }
+
+    // ===== 飲料管理 =====
+    function loadShopSuggestions() {
+      google.script.run
+        .withSuccessHandler(function(shops) {
+          // 更新 datalist
+          let html = '';
+          shops.forEach(function(shop) {
+            html += '<option value="' + shop + '">';
+          });
+          document.getElementById('shopSuggestions').innerHTML = html;
+
+          // 更新篩選下拉選單
+          let filterHtml = '<option value="">全部</option>';
+          shops.forEach(function(shop) {
+            filterHtml += '<option value="' + shop + '">' + shop + '</option>';
+          });
+          document.getElementById('filterShop').innerHTML = filterHtml;
+        })
+        .getAllShops();
+    }
+
+    function loadDrinksList() {
+      const container = document.getElementById('drinksListTable');
+      const filterShop = document.getElementById('filterShop').value;
+      container.innerHTML = '<div class="loading"><div class="spinner"></div>載入中...</div>';
+
+      google.script.run
+        .withSuccessHandler(function(shops) {
+          let allDrinks = [];
+          let pending = shops.length;
+
+          if (shops.length === 0) {
+            container.innerHTML = '<div class="empty-state">尚無飲料資料</div>';
+            return;
+          }
+
+          shops.forEach(function(shop) {
+            if (filterShop && shop !== filterShop) {
+              pending--;
+              if (pending === 0) renderDrinksList(allDrinks, container);
+              return;
+            }
+
+            google.script.run
+              .withSuccessHandler(function(drinks) {
+                drinks.forEach(function(drink) {
+                  drink.shop = shop;
+                  allDrinks.push(drink);
+                });
+                pending--;
+                if (pending === 0) renderDrinksList(allDrinks, container);
+              })
+              .getDrinksByShop(shop);
+          });
+        })
+        .getAllShops();
+    }
+
+    function renderDrinksList(drinks, container) {
+      if (drinks.length === 0) {
+        container.innerHTML = '<div class="empty-state">無符合的飲料資料</div>';
+        return;
+      }
+
+      let html = '<table><thead><tr>';
+      html += '<th>飲料店</th><th>飲料名稱</th><th>可調甜度</th><th>可調冰塊</th><th>M價格</th><th>L價格</th>';
+      html += '</tr></thead><tbody>';
+
+      drinks.forEach(function(drink) {
+        html += '<tr>';
+        html += '<td>' + drink.shop + '</td>';
+        html += '<td>' + drink.name + '</td>';
+        html += '<td>' + (drink.canAdjustSugar ? '是' : '否') + '</td>';
+        html += '<td>' + (drink.canAdjustIce ? '是' : '否') + '</td>';
+        html += '<td>$' + (drink.priceM || 0) + '</td>';
+        html += '<td>$' + (drink.priceL || 0) + '</td>';
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function addNewDrink() {
+      const shop = document.getElementById('newShop').value.trim();
+      const drink = document.getElementById('newDrink').value.trim();
+      const priceM = document.getElementById('newPriceM').value;
+      const priceL = document.getElementById('newPriceL').value;
+      const canSugar = document.getElementById('canSugar').checked;
+      const canIce = document.getElementById('canIce').checked;
+
+      if (!shop || !drink) {
+        showMessage('請填寫飲料店名稱和飲料名稱', 'error');
+        return;
+      }
+
+      const drinkData = {
+        shop: shop,
+        name: drink,
+        priceM: priceM || 0,
+        priceL: priceL || 0,
+        canAdjustSugar: canSugar,
+        canAdjustIce: canIce
+      };
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showMessage('新增成功：' + shop + ' - ' + drink, 'success');
+            // 清空表單
+            document.getElementById('newDrink').value = '';
+            document.getElementById('newPriceM').value = '';
+            document.getElementById('newPriceL').value = '';
+            // 重新載入列表
+            loadShopSuggestions();
+            loadDrinksList();
+          } else {
+            showMessage(result.message, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showMessage('新增失敗：' + error.message, 'error');
+        })
+        .addDrink(drinkData);
+    }
+
+    // ===== 歷史紀錄 =====
+    function loadAllOrders() {
+      const container = document.getElementById('allOrdersTable');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div>載入中...</div>';
+
+      google.script.run
+        .withSuccessHandler(function(orders) {
+          if (orders.length === 0) {
+            container.innerHTML = '<div class="empty-state">尚無訂購紀錄</div>';
+            return;
+          }
+
+          let html = '<table><thead><tr>';
+          html += '<th>日期時間</th><th>姓名</th><th>飲料店</th><th>飲料</th><th>尺寸</th><th>甜度</th><th>冰塊</th><th>價格</th><th>操作</th>';
+          html += '</tr></thead><tbody>';
+
+          orders.forEach(function(order, index) {
+            html += '<tr>';
+            html += '<td>' + order.date + '</td>';
+            html += '<td>' + order.name + '</td>';
+            html += '<td>' + order.shop + '</td>';
+            html += '<td>' + order.drink + '</td>';
+            html += '<td>' + (order.size || '-') + '</td>';
+            html += '<td>' + order.sugar + '</td>';
+            html += '<td>' + order.ice + '</td>';
+            html += '<td>$' + order.price + '</td>';
+            html += '<td><button class="btn btn-danger" onclick="deleteOrder(' + index + ')">刪除</button></td>';
+            html += '</tr>';
+          });
+
+          html += '</tbody></table>';
+          container.innerHTML = html;
+        })
+        .withFailureHandler(function(error) {
+          showMessage('載入失敗：' + error.message, 'error');
+        })
+        .getAllOrders();
+    }
+
+    function deleteOrder(index) {
+      if (!confirm('確定要刪除這筆訂單嗎？')) return;
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            showMessage('刪除成功', 'success');
+            loadAllOrders();
+          } else {
+            showMessage(result.message, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          showMessage('刪除失敗：' + error.message, 'error');
+        })
+        .deleteOrder(index);
+    }
+
+    // 顯示訊息
+    function showMessage(text, type) {
+      const container = document.getElementById('message');
+      container.innerHTML = '<div class="alert alert-' + type + '">' + text + '</div>';
+
+      setTimeout(function() {
+        container.innerHTML = '';
+      }, 5000);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

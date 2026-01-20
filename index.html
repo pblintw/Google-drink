@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #eee;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .drink-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .drink-item {
+      padding: 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .drink-item:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+
+    .drink-item.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    }
+
+    .drink-name {
+      font-weight: 600;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .drink-info {
+      font-size: 13px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .drink-price {
+      font-weight: 600;
+      color: #667eea;
+      margin-top: 4px;
+    }
+
+    .options-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .options-row .form-group {
+      flex: 1;
+    }
+
+    .alert {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .alert-warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #888;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-right: 4px;
+    }
+
+    .tag-sugar {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .tag-ice {
+      background: #cce5ff;
+      color: #004085;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>飲料訂購系統</h1>
+
+    <div id="message"></div>
+
+    <!-- 步驟一：選擇飲料店 -->
+    <div class="card" id="step1">
+      <div class="card-title">步驟 1：選擇今日開放的飲料店</div>
+      <div id="shopList">
+        <div class="loading">
+          <div class="spinner"></div>
+          載入中...
+        </div>
+      </div>
+    </div>
+
+    <!-- 步驟二：選擇飲料 -->
+    <div class="card" id="step2" style="display: none;">
+      <div class="card-title">步驟 2：選擇飲料</div>
+      <div id="drinkList" class="drink-list">
+        <div class="loading">
+          <div class="spinner"></div>
+          載入中...
+        </div>
+      </div>
+    </div>
+
+    <!-- 步驟三：填寫訂購資訊 -->
+    <div class="card" id="step3" style="display: none;">
+      <div class="card-title">步驟 3：填寫訂購資訊</div>
+
+      <div class="form-group">
+        <label for="customerName">您的姓名</label>
+        <input type="text" id="customerName" placeholder="請輸入姓名">
+      </div>
+
+      <div class="form-group">
+        <label for="drinkSize">尺寸</label>
+        <select id="drinkSize" onchange="updatePrice()">
+          <option value="M">M</option>
+          <option value="L">L</option>
+        </select>
+        <div id="selectedPrice" style="margin-top: 8px; font-weight: 600; color: #667eea;"></div>
+      </div>
+
+      <div class="options-row">
+        <div class="form-group">
+          <label for="sugarLevel">甜度</label>
+          <select id="sugarLevel" disabled>
+            <option value="正常甜">正常甜</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="iceLevel">冰塊</label>
+          <select id="iceLevel" disabled>
+            <option value="正常冰">正常冰</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <button class="btn btn-primary" id="submitBtn" onclick="submitOrder()">
+          確認訂購
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全域變數
+    let selectedShop = '';
+    let selectedDrink = null;
+
+    // 甜度選項
+    const sugarOptions = ['正常甜', '少糖', '半糖', '微糖', '無糖'];
+    // 冰塊選項
+    const iceOptions = ['正常冰', '少冰', '微冰', '去冰', '常溫', '溫', '熱'];
+
+    // 頁面載入時取得今日開放的飲料店
+    document.addEventListener('DOMContentLoaded', function() {
+      loadTodayShops();
+    });
+
+    // 載入今日開放的飲料店
+    function loadTodayShops() {
+      google.script.run
+        .withSuccessHandler(function(shops) {
+          const container = document.getElementById('shopList');
+          if (shops.length === 0) {
+            container.innerHTML = '<div class="empty-state">今日尚未開放任何飲料店</div>';
+            return;
+          }
+
+          let html = '<div class="form-group"><select id="shopSelect" onchange="selectShop(this.value)">';
+          html += '<option value="">請選擇飲料店</option>';
+          shops.forEach(function(shop) {
+            html += '<option value="' + shop + '">' + shop + '</option>';
+          });
+          html += '</select></div>';
+          container.innerHTML = html;
+        })
+        .withFailureHandler(function(error) {
+          showMessage('載入失敗：' + error.message, 'error');
+        })
+        .getTodayOpenShops();
+    }
+
+    // 選擇飲料店
+    function selectShop(shop) {
+      if (!shop) {
+        document.getElementById('step2').style.display = 'none';
+        document.getElementById('step3').style.display = 'none';
+        return;
+      }
+
+      selectedShop = shop;
+      selectedDrink = null;
+      document.getElementById('step2').style.display = 'block';
+      document.getElementById('step3').style.display = 'none';
+
+      // 載入該飲料店的飲料
+      loadDrinks(shop);
+    }
+
+    // 載入飲料列表
+    function loadDrinks(shop) {
+      const container = document.getElementById('drinkList');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div>載入中...</div>';
+
+      google.script.run
+        .withSuccessHandler(function(drinks) {
+          if (drinks.length === 0) {
+            container.innerHTML = '<div class="empty-state">此飲料店尚無飲料資料</div>';
+            return;
+          }
+
+          let html = '';
+          drinks.forEach(function(drink, index) {
+            const tags = [];
+            if (drink.canAdjustSugar) tags.push('<span class="tag tag-sugar">可調甜度</span>');
+            if (drink.canAdjustIce) tags.push('<span class="tag tag-ice">可調冰塊</span>');
+
+            html += '<div class="drink-item" onclick="selectDrink(' + index + ')" data-index="' + index + '">';
+            html += '<div class="drink-name">' + drink.name + '</div>';
+            html += '<div class="drink-info">' + (tags.length > 0 ? tags.join('') : '固定甜度/冰塊') + '</div>';
+            html += '<div class="drink-price">M: $' + (drink.priceM || 0) + ' / L: $' + (drink.priceL || 0) + '</div>';
+            html += '</div>';
+          });
+          container.innerHTML = html;
+
+          // 儲存飲料資料
+          window.drinksData = drinks;
+        })
+        .withFailureHandler(function(error) {
+          showMessage('載入飲料失敗：' + error.message, 'error');
+        })
+        .getDrinksByShop(shop);
+    }
+
+    // 選擇飲料
+    function selectDrink(index) {
+      // 移除之前的選取狀態
+      document.querySelectorAll('.drink-item').forEach(function(item) {
+        item.classList.remove('selected');
+      });
+
+      // 加上選取狀態
+      document.querySelector('.drink-item[data-index="' + index + '"]').classList.add('selected');
+
+      selectedDrink = window.drinksData[index];
+      document.getElementById('step3').style.display = 'block';
+
+      // 重置尺寸選擇為 M
+      document.getElementById('drinkSize').value = 'M';
+      updatePrice();
+
+      // 設定甜度選項
+      const sugarSelect = document.getElementById('sugarLevel');
+      if (selectedDrink.canAdjustSugar) {
+        sugarSelect.disabled = false;
+        sugarSelect.innerHTML = sugarOptions.map(function(opt) {
+          return '<option value="' + opt + '">' + opt + '</option>';
+        }).join('');
+      } else {
+        sugarSelect.disabled = true;
+        sugarSelect.innerHTML = '<option value="正常甜">正常甜（不可調整）</option>';
+      }
+
+      // 設定冰塊選項
+      const iceSelect = document.getElementById('iceLevel');
+      if (selectedDrink.canAdjustIce) {
+        iceSelect.disabled = false;
+        iceSelect.innerHTML = iceOptions.map(function(opt) {
+          return '<option value="' + opt + '">' + opt + '</option>';
+        }).join('');
+      } else {
+        iceSelect.disabled = true;
+        iceSelect.innerHTML = '<option value="正常冰">正常冰（不可調整）</option>';
+      }
+
+      // 滾動到表單
+      document.getElementById('step3').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 更新價格顯示
+    function updatePrice() {
+      if (!selectedDrink) return;
+      const size = document.getElementById('drinkSize').value;
+      const price = size === 'L' ? selectedDrink.priceL : selectedDrink.priceM;
+      document.getElementById('selectedPrice').textContent = '價格：$' + (price || 0);
+    }
+
+    // 提交訂單
+    function submitOrder() {
+      const name = document.getElementById('customerName').value.trim();
+
+      if (!name) {
+        showMessage('請輸入您的姓名', 'error');
+        return;
+      }
+
+      if (!selectedDrink) {
+        showMessage('請選擇飲料', 'error');
+        return;
+      }
+
+      const size = document.getElementById('drinkSize').value;
+      const price = size === 'L' ? selectedDrink.priceL : selectedDrink.priceM;
+
+      const orderData = {
+        name: name,
+        shop: selectedShop,
+        drink: selectedDrink.name,
+        size: size,
+        sugar: document.getElementById('sugarLevel').value,
+        ice: document.getElementById('iceLevel').value,
+        price: price || 0
+      };
+
+      // 停用按鈕
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '訂購中...';
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          btn.disabled = false;
+          btn.textContent = '確認訂購';
+
+          if (result.success) {
+            showMessage('訂購成功！您點的是 ' + orderData.shop + ' - ' + orderData.drink, 'success');
+            // 重置表單
+            document.getElementById('customerName').value = '';
+            selectedDrink = null;
+            document.querySelectorAll('.drink-item').forEach(function(item) {
+              item.classList.remove('selected');
+            });
+            document.getElementById('step3').style.display = 'none';
+          } else {
+            showMessage(result.message, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          btn.textContent = '確認訂購';
+          showMessage('訂購失敗：' + error.message, 'error');
+        })
+        .submitOrder(orderData);
+    }
+
+    // 顯示訊息
+    function showMessage(text, type) {
+      const container = document.getElementById('message');
+      container.innerHTML = '<div class="alert alert-' + type + '">' + text + '</div>';
+
+      // 5秒後自動隱藏
+      setTimeout(function() {
+        container.innerHTML = '';
+      }, 5000);
+
+      // 滾動到頂部
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
